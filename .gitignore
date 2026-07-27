@@ -1,0 +1,73 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.pyo
+*.swp
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+Desktop.ini
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code / Cursor (keep shared settings if you add them later)
+.vscode/
+.cursor/
+
+# Local tooling
+.mimocode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+.packages
+
+# FVM
+.fvm/
+.fvmrc
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Local databases / caches
+*.db
+*.sqlite
+*.sqlite3
+
+# Local bible conversion artifacts (large source XMLs / scratch)
+/tool/*.xml
+/tool/check_verse.txt
+/tool/download_rbo.log
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
