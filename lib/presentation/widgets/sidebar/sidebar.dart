@@ -19,6 +19,7 @@ class Sidebar extends ConsumerStatefulWidget {
 class _SidebarState extends ConsumerState<Sidebar> {
   int? selectedTestament;
   int? selectedCategory;
+  bool _recentExpanded = false;
 
   /// When set, sidebar shows chapter picker for this book.
   Book? _chapterBook;
@@ -347,25 +348,48 @@ class _SidebarState extends ConsumerState<Sidebar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            'Недавние',
-            style: AppTextStyles.uiMedium.copyWith(
-              color: isDark
-                  ? AppColors.dark.textSecondary
-                  : AppColors.light.textSecondary,
-              fontWeight: FontWeight.w600,
+        InkWell(
+          onTap: () {
+            setState(() => _recentExpanded = !_recentExpanded);
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _recentExpanded
+                      ? Icons.keyboard_arrow_down
+                      : Icons.keyboard_arrow_right,
+                  size: AppSpacing.iconSizeSmall,
+                  color: isDark
+                      ? AppColors.dark.iconSecondary
+                      : AppColors.light.iconSecondary,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    'Недавние',
+                    style: AppTextStyles.uiMedium.copyWith(
+                      color: isDark
+                          ? AppColors.dark.textSecondary
+                          : AppColors.light.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-        for (final entry in entries.take(8))
-          _buildRecentItem(entry: entry, isDark: isDark),
+        if (_recentExpanded) ...[
+          for (final entry in entries.take(8))
+            _buildRecentItem(entry: entry, isDark: isDark),
+        ],
         Divider(
           height: AppSpacing.lg,
           color: isDark ? AppColors.dark.border : AppColors.light.border,

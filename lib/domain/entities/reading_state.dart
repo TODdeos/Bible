@@ -5,6 +5,9 @@ class ReadingState {
   final int currentChapter;
   final int currentVerse;
   final Set<int> selectedVerses;
+
+  /// Fixed end of a shift-range selection; [currentVerse] is the moving end.
+  final int selectionAnchor;
   final List<int> selectedTranslationIds;
   final bool isParallelMode;
   final double fontSize;
@@ -18,6 +21,7 @@ class ReadingState {
     this.currentChapter = 1,
     this.currentVerse = 1,
     this.selectedVerses = const {1},
+    this.selectionAnchor = 1,
     this.selectedTranslationIds = const [1], // Синодальный перевод
     this.isParallelMode = false,
     this.fontSize = 16.0,
@@ -32,6 +36,7 @@ class ReadingState {
     int? currentChapter,
     int? currentVerse,
     Set<int>? selectedVerses,
+    int? selectionAnchor,
     List<int>? selectedTranslationIds,
     bool? isParallelMode,
     double? fontSize,
@@ -43,6 +48,7 @@ class ReadingState {
       currentChapter: currentChapter ?? this.currentChapter,
       currentVerse: currentVerse ?? this.currentVerse,
       selectedVerses: selectedVerses ?? this.selectedVerses,
+      selectionAnchor: selectionAnchor ?? this.selectionAnchor,
       selectedTranslationIds:
           selectedTranslationIds ?? this.selectedTranslationIds,
       isParallelMode: isParallelMode ?? this.isParallelMode,
@@ -62,6 +68,7 @@ class ReadingState {
         other.currentChapter == currentChapter &&
         other.currentVerse == currentVerse &&
         setEquals(other.selectedVerses, selectedVerses) &&
+        other.selectionAnchor == selectionAnchor &&
         listEquals(other.selectedTranslationIds, selectedTranslationIds) &&
         other.isParallelMode == isParallelMode &&
         other.fontSize == fontSize &&
@@ -75,6 +82,7 @@ class ReadingState {
         currentChapter,
         currentVerse,
         Object.hashAll(selectedVerses),
+        selectionAnchor,
         Object.hashAll(selectedTranslationIds),
         isParallelMode,
         fontSize,

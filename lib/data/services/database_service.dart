@@ -17,7 +17,7 @@ class DatabaseService {
   static Database? _database;
   static bool _memoryReady = false;
   static const _dbName = 'bibble.db';
-  static const _dbVersion = 5;
+  static const _dbVersion = 8;
   static const _synodalAsset = 'assets/bible/synodal_rst.json';
   static const _rboAsset = 'assets/bible/rbo_modern.json';
   static const _kjvAsset = 'assets/bible/kjv.json';
@@ -89,6 +89,18 @@ class DatabaseService {
         where: 'id = ?',
         whereArgs: [27],
       );
+      await _resetTranslationsAndVerses(db);
+    }
+    if (oldVersion < 6) {
+      // Numbers 12/13 and Joshua 5/6 remapped to Synodal verse numbering.
+      await _resetTranslationsAndVerses(db);
+    }
+    if (oldVersion < 7) {
+      // Psalms remapped to Synodal chapter/verse numbering; strip (N:M) prefixes.
+      await _resetTranslationsAndVerses(db);
+    }
+    if (oldVersion < 8) {
+      // Full Synodal chapter/verse remap across OT/NT boundary books.
       await _resetTranslationsAndVerses(db);
     }
   }

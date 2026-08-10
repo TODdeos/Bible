@@ -85,6 +85,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
         currentChapter: chapter,
         currentVerse: verse,
         selectedVerses: {verse},
+        selectionAnchor: verse,
         selectedTranslationIds:
             translationIds.isEmpty ? const [1] : translationIds,
         isParallelMode: parallel,
@@ -114,6 +115,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
       currentChapter: 1,
       currentVerse: 1,
       selectedVerses: const {1},
+      selectionAnchor: 1,
       focusRequestId: state.focusRequestId + 1,
     );
     await _persistPosition();
@@ -125,6 +127,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
       currentChapter: chapter,
       currentVerse: 1,
       selectedVerses: const {1},
+      selectionAnchor: 1,
       focusRequestId: state.focusRequestId + 1,
     );
     await _persistPosition();
@@ -191,6 +194,25 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
     state = state.copyWith(
       currentVerse: next,
       selectedVerses: {next},
+      selectionAnchor: next,
+      focusRequestId: state.focusRequestId + 1,
+    );
+    await _persistPosition();
+  }
+
+  /// Extend range selection with Shift+↑/↓ from [selectionAnchor].
+  Future<void> extendAdjacentVerseSelection({
+    required int delta,
+    required int maxVerse,
+  }) async {
+    if (maxVerse < 1) return;
+    final next = (state.currentVerse + delta).clamp(1, maxVerse);
+    if (next == state.currentVerse) return;
+    final range =
+        VerseSelection.rangeInclusive(state.selectionAnchor, next);
+    state = state.copyWith(
+      currentVerse: next,
+      selectedVerses: range.toSet(),
       focusRequestId: state.focusRequestId + 1,
     );
     await _persistPosition();
@@ -206,6 +228,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
     state = state.copyWith(
       currentVerse: verse,
       selectedVerses: {verse},
+      selectionAnchor: verse,
     );
   }
 
@@ -215,24 +238,29 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
     if (next.contains(verse)) {
       if (next.length == 1) return; // keep at least one
       next.remove(verse);
+      final sorted = next.toList()..sort();
+      final focus = next.contains(state.currentVerse)
+          ? state.currentVerse
+          : sorted.last;
       state = state.copyWith(
         selectedVerses: next,
-        currentVerse: next.contains(state.currentVerse)
-            ? state.currentVerse
-            : (next.toList()..sort()).last,
+        currentVerse: focus,
+        selectionAnchor: focus,
       );
     } else {
       next.add(verse);
       state = state.copyWith(
         selectedVerses: next,
         currentVerse: verse,
+        selectionAnchor: verse,
       );
     }
   }
 
-  /// Shift-click: select inclusive range from anchor to [verse].
+  /// Shift-click / Shift+arrows: select inclusive range from anchor to [verse].
   void selectVerseRange(int verse) {
-    final range = VerseSelection.rangeInclusive(state.currentVerse, verse);
+    final range =
+        VerseSelection.rangeInclusive(state.selectionAnchor, verse);
     state = state.copyWith(
       currentVerse: verse,
       selectedVerses: range.toSet(),
@@ -242,6 +270,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
   void clearVerseSelection() {
     state = state.copyWith(
       selectedVerses: {state.currentVerse},
+      selectionAnchor: state.currentVerse,
     );
   }
 
@@ -256,6 +285,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
       currentChapter: chapter,
       currentVerse: verse,
       selectedVerses: {verse},
+      selectionAnchor: verse,
       focusRequestId: state.focusRequestId + 1,
     );
     await _persistPosition();
@@ -294,6 +324,7 @@ class ReadingStateNotifier extends StateNotifier<ReadingState> {
         currentChapter: maxChapter,
         currentVerse: 1,
         selectedVerses: const {1},
+        selectionAnchor: 1,
         focusRequestId: state.focusRequestId + 1,
       );
     }
